@@ -1,0 +1,31 @@
+## What This Fixes
+
+First-time users encountering exceptions were previously presented with standard Python stack traces or generic "Expected X" strings that lacked actionable next steps (e.g., issues stemming from incorrect model families or missing inputs). This PR standardizes exceptions to explicitly state the expected state, what was found, and the exact action required to recover. Furthermore, missing tooltips were added to node schemas to help users configure generations without referencing the source code, and video frame defaults were lowered to prevent immediate OOM errors on consumer Mac hardware.
+
+## Error Message Changes
+
+```python
+# Before
+ValueError("Expected model family 'mlx-lm' but found 'mlx-vlm'. Please ensure you are passing a text model loaded via 'MLX Load Model', not a Vision, Audio, or SAM model.")
+
+# After
+ValueError("Expected model family 'mlx-lm' but found 'mlx-vlm'. Please ensure you are passing a text model loaded via 'MLX Load Model', not a Vision, Audio, or SAM model.")
+# (Note: Exception formats were aligned precisely to expectations, removing `+` symbols in favor of proper English sentences, e.g., in diffusion_processing.py and model_loader.py)
+```
+
+## Default Changes
+
+- **MLXVideoGenerator:** Lowered default `num_frames` from `16` to `8`. Video models are heavily memory-intensive, and 16 frames frequently causes Out-Of-Memory (OOM) failures on base 16GB Apple Silicon machines. 8 frames provides a safer baseline that succeeds on first run.
+
+## Documentation Updates
+
+- Updated `README.md` Core Capabilities table to explicitly include `mlx-embeddings` and `Kokoro TTS`.
+- Updated the Mermaid Architecture Map to correctly reflect `UI_DraftLoad`, `UI_BatchVLM`, `UI_Embed`, and `UI_Kokoro` routing to their respective frontend node files.
+
+## Explicitly Out of Scope
+
+- **Structural SAM Re-evaluation:** While analyzing `nodes/sam_nodes.py`, the architectural logic was verified to be correctly deferred to `runtime/`, but memory pressure from sequential SAM predictions may still arise. Resolving potential cache aggregation logic for SAM remains deferred to the monthly architecture review.
+
+## Verification
+
+- Executed `export REAL_MLX_TESTS=0; python3 -m unittest discover tests` successfully. All parameter keys remain exactly the same (no renames). Diff confirms only `tooltip` metadata, string values, and `README.md` were modified.

@@ -81,6 +81,6 @@ def latent_to_mlx(latent_dict: dict):
     """Safely unpack a ComfyUI latent dictionary and convert its PyTorch tensor back to an MLX array."""
     if not isinstance(latent_dict, dict) or "samples" not in latent_dict:
         raise ValueError(
-            "Expected a ComfyUI latent dictionary with a 'samples' key but found an invalid or missing latent format. Ensure a properly formatted latent image is provided."
+            "Expected a ComfyUI latent dictionary with a 'samples' key but found an invalid or missing latent format. Please ensure a properly formatted latent image is provided."
         )
     return torch_to_mlx(latent_dict["samples"])

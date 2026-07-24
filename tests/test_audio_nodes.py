@@ -20,12 +20,16 @@ class TestAudioNodes(unittest.TestCase):
         # Test missing dict format
         with self.assertRaises(ValueError) as context:
             node.transcribe("not_a_dict", "mock_whisper_path")
-        self.assertIn("Expected ComfyUI AUDIO dict format", str(context.exception))
+        self.assertIn(
+            "Expected a ComfyUI AUDIO dictionary format", str(context.exception)
+        )
 
         # Test missing keys
         with self.assertRaises(ValueError) as context:
             node.transcribe({"sample_rate": 16000}, "mock_whisper_path")
-        self.assertIn("Expected ComfyUI AUDIO dict format", str(context.exception))
+        self.assertIn(
+            "Expected a ComfyUI AUDIO dictionary format", str(context.exception)
+        )
 
     @patch("comfyui_mlx_universal.runtime.audio_processing.execute_audio_transcription")
     def test_transcribe_happy_path(self, mock_execute):

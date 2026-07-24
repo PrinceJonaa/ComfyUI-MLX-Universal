@@ -20,9 +20,18 @@ class MLXLMGenerateText:
                     {
                         "multiline": True,
                         "default": "Explain quantum computing in simple terms.",
+                        "tooltip": "The text prompt to generate text from.",
                     },
                 ),
-                "max_tokens": ("INT", {"default": 256, "min": 1, "max": 16384}),
+                "max_tokens": (
+                    "INT",
+                    {
+                        "default": 256,
+                        "min": 1,
+                        "max": 16384,
+                        "tooltip": "Maximum number of tokens to generate. Higher values take longer to compute.",
+                    },
+                ),
                 "temperature": (
                     "FLOAT",
                     {
@@ -43,7 +52,15 @@ class MLXLMGenerateText:
                         "tooltip": "Nucleus sampling. Only tokens with a cumulative probability above this threshold are considered.",
                     },
                 ),
-                "seed": ("INT", {"default": 0, "min": 0, "max": 2**32 - 1}),
+                "seed": (
+                    "INT",
+                    {
+                        "default": 0,
+                        "min": 0,
+                        "max": 2**32 - 1,
+                        "tooltip": "Random seed for generation. Use 0 for a random seed, or a specific number for reproducible results.",
+                    },
+                ),
             },
             "optional": {
                 "draft_model": ("MLX_DRAFT_MODEL",),
@@ -96,9 +113,21 @@ class MLXVLMDescribeImage:
                 "mlx_model": ("MLX_MODEL",),
                 "prompt": (
                     "STRING",
-                    {"multiline": True, "default": "Describe this image in detail."},
+                    {
+                        "multiline": True,
+                        "default": "Describe this image in detail.",
+                        "tooltip": "The text prompt to accompany the image.",
+                    },
                 ),
-                "max_tokens": ("INT", {"default": 256, "min": 1, "max": 16384}),
+                "max_tokens": (
+                    "INT",
+                    {
+                        "default": 256,
+                        "min": 1,
+                        "max": 16384,
+                        "tooltip": "Maximum number of tokens to generate. Higher values take longer to compute.",
+                    },
+                ),
                 "temperature": (
                     "FLOAT",
                     {
@@ -109,7 +138,15 @@ class MLXVLMDescribeImage:
                         "tooltip": "Controls randomness. Lower values are more focused and deterministic, higher values are more creative.",
                     },
                 ),
-                "seed": ("INT", {"default": 0, "min": 0, "max": 2**32 - 1}),
+                "seed": (
+                    "INT",
+                    {
+                        "default": 0,
+                        "min": 0,
+                        "max": 2**32 - 1,
+                        "tooltip": "Random seed for generation. Use 0 for a random seed, or a specific number for reproducible results.",
+                    },
+                ),
                 "enable_thinking": (
                     "BOOLEAN",
                     {

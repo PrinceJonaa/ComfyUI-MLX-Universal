@@ -70,14 +70,15 @@ pip install -r requirements.txt
 | Status | Modality | Tech Stack | Description |
 |:---:|---|---|---|
 | ![Active](https://img.shields.io/badge/●-ACTIVE-7c3aed?style=flat-square&labelColor=0d0d0d) | **LLMs** | `mlx-lm` | Universal text generation. |
-| ![Active](https://img.shields.io/badge/●-ACTIVE-7c3aed?style=flat-square&labelColor=0d0d0d) | **VLMs** | `mlx-vlm` | Multimodal visual reasoning, prompt alignment, speculative decoding, thinking tokens. |
+| ![Active](https://img.shields.io/badge/●-ACTIVE-7c3aed?style=flat-square&labelColor=0d0d0d) | **VLMs** | `mlx-vlm` | Multimodal visual reasoning, prompt alignment, speculative decoding, thinking tokens, batch inference. |
 | ![Active](https://img.shields.io/badge/●-ACTIVE-7c3aed?style=flat-square&labelColor=0d0d0d) | **Diffusion** | `DiffusionKit` | Native MLX sampling/decoding for Flux architectures. |
 | ![Active](https://img.shields.io/badge/●-ACTIVE-7c3aed?style=flat-square&labelColor=0d0d0d) | **VAEs** | `DiffusionKit` | Standalone causal image VAE encode/decode nodes. |
 | ![Active](https://img.shields.io/badge/●-ACTIVE-7c3aed?style=flat-square&labelColor=0d0d0d) | **Video** | `mlx_video` | CLI subprocess wrappers supporting Wan2.x, LTX-2, and CogVideoX. |
 | ![Active](https://img.shields.io/badge/●-ACTIVE-7c3aed?style=flat-square&labelColor=0d0d0d) | **Segmentation** | `SAM3` | Open-vocabulary semantic segmentation and object detection. |
-| ![Active](https://img.shields.io/badge/●-ACTIVE-7c3aed?style=flat-square&labelColor=0d0d0d) | **Audio** | `mlx-whisper` | Native Whisper integration. |
+| ![Active](https://img.shields.io/badge/●-ACTIVE-7c3aed?style=flat-square&labelColor=0d0d0d) | **Audio** | `mlx-whisper` | Native Whisper and Kokoro TTS integration. |
 | ![Active](https://img.shields.io/badge/●-ACTIVE-7c3aed?style=flat-square&labelColor=0d0d0d) | **Adapters** | `registry.py` | Safe, dynamic LoRA fusions injected directly into the unified memory pool. |
 | ![Active](https://img.shields.io/badge/●-ACTIVE-7c3aed?style=flat-square&labelColor=0d0d0d) | **System** | `mx.metal` | Explicit cache eviction to protect against Mac swap-memory death. |
+| ![Active](https://img.shields.io/badge/●-ACTIVE-7c3aed?style=flat-square&labelColor=0d0d0d) | **Embeddings** | `mlx-embeddings` | Universal text embeddings. |
 
 <!-- ─────────────────────── DIVIDER ─────────────────────────── -->
 <img width="100%" alt="" src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=6,11,20&height=3" />
@@ -90,14 +91,18 @@ graph TD
     subgraph ComfyUI Canvas
         UI_Load[MLX Load Model]
         UI_LoRA[MLX Apply LoRA]
+        UI_DraftLoad[MLX Load Draft Model]
         UI_GenText[MLX Generate Text]
         UI_VLM[MLX Understand Image]
+        UI_BatchVLM[MLX Batch Understand Image]
         UI_SAM[MLX Segment Image]
         UI_Vid[MLX Generate Video]
         UI_LoadFlux[MLX Load Flux Model from HF]
         UI_ClipEnc[MLX CLIP Text Encoder]
         UI_Diff[MLX Generate Image (Flux)]
         UI_Audio[MLX Transcribe Audio (Whisper)]
+        UI_Kokoro[MLX Generate Audio (Kokoro)]
+        UI_Embed[MLX Generate Text Embedding]
         UI_Encode[MLX VAE Encode (Flux)]
         UI_Decode[MLX VAE Decode (Flux)]
         UI_Sys[MLX Clear Cache]
@@ -107,8 +112,10 @@ graph TD
     subgraph nodes/ [Frontend Nodes]
         UI_Load --> LN[loader_nodes.py]
         UI_LoRA --> LN
+        UI_DraftLoad --> LN
         UI_GenText --> GN[generate_nodes.py]
         UI_VLM --> GN
+        UI_BatchVLM --> BN[batch_nodes.py]
         UI_SAM --> SN[sam_nodes.py]
         UI_Vid --> VN[video_nodes.py]
         UI_LoadFlux --> DN[diffusion_nodes.py]
@@ -117,6 +124,8 @@ graph TD
         UI_Encode --> DN
         UI_Decode --> DN
         UI_Audio --> AN[audio_nodes.py]
+        UI_Kokoro --> AN
+        UI_Embed --> EN[embedding_nodes.py]
         UI_Sys --> SysN[system_nodes.py]
         UI_Stats --> SysN
     end
@@ -125,8 +134,12 @@ graph TD
         LN --> Reg{registry.py}
         GN --> Reg
         SN --> Reg
+        BN --> Reg
+        EN --> Reg
         
         GN --> Bridge[bridge.py]
+        BN --> Bridge
+        EN --> Bridge
         SN --> Bridge
         VN --> Bridge
         

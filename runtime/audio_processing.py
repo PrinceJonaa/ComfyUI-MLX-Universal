@@ -67,7 +67,9 @@ def execute_kokoro_tts(text: str, voice: str, speed: float) -> dict:
             audio_chunks.append(audio)
 
     if not audio_chunks:
-        raise ValueError("Kokoro TTS generated no audio for the given text.")
+        raise ValueError(
+            "Expected generated audio chunks from Kokoro TTS but found none. Please check if your text input is valid and not empty."
+        )
 
     import mlx.core as mx
 

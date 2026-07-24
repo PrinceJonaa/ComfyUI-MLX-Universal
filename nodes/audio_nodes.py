@@ -26,7 +26,7 @@ class MLXWhisperTranscribe:
             or "sample_rate" not in audio
         ):
             raise ValueError(
-                "Expected ComfyUI AUDIO dict format but found invalid or missing audio input. Connect a valid audio source node to this input."
+                "Expected a ComfyUI AUDIO dictionary format but found an invalid or missing input. Please connect a valid audio source node to this input."
             )
 
         from ..runtime.audio_processing import execute_audio_transcription
@@ -42,7 +42,11 @@ class MLXKokoroTTS:
             "required": {
                 "text": (
                     "STRING",
-                    {"multiline": True, "default": "The MLX King lives. Let him cook!"},
+                    {
+                        "multiline": True,
+                        "default": "The MLX King lives. Let him cook!",
+                        "tooltip": "The text you want Kokoro TTS to synthesize into audio.",
+                    },
                 ),
                 "voice": (
                     [
@@ -58,11 +62,20 @@ class MLXKokoroTTS:
                         "bm_george",
                         "bm_lewis",
                     ],
-                    {"default": "af_heart"},
+                    {
+                        "default": "af_heart",
+                        "tooltip": "The Kokoro voice identifier to use for audio generation.",
+                    },
                 ),
                 "speed": (
                     "FLOAT",
-                    {"default": 1.0, "min": 0.1, "max": 5.0, "step": 0.1},
+                    {
+                        "default": 1.0,
+                        "min": 0.1,
+                        "max": 5.0,
+                        "step": 0.1,
+                        "tooltip": "Playback speed for the generated audio.",
+                    },
                 ),
             }
         }

@@ -24,8 +24,24 @@ class MLXSampler:
         return {
             "required": {
                 "mlx_model": ("mlx_model",),
-                "seed": ("INT", {"default": 0, "min": 0, "max": 2**32 - 1}),
-                "steps": ("INT", {"default": 4, "min": 1, "max": 10000}),
+                "seed": (
+                    "INT",
+                    {
+                        "default": 0,
+                        "min": 0,
+                        "max": 2**32 - 1,
+                        "tooltip": "Random seed for generation. Use 0 for a random seed, or a specific number for reproducible results.",
+                    },
+                ),
+                "steps": (
+                    "INT",
+                    {
+                        "default": 4,
+                        "min": 1,
+                        "max": 10000,
+                        "tooltip": "Number of denoising steps. Schnell uses 4, Dev usually uses 20-30.",
+                    },
+                ),
                 "cfg": (
                     "FLOAT",
                     {

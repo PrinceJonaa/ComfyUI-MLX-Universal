@@ -14,9 +14,21 @@ class MLXBatchVLMDescribeImage:
                 "mlx_model": ("MLX_MODEL",),
                 "prompt": (
                     "STRING",
-                    {"multiline": True, "default": "Describe this image in detail."},
+                    {
+                        "multiline": True,
+                        "default": "Describe this image in detail.",
+                        "tooltip": "The text prompt to accompany the image batch.",
+                    },
                 ),
-                "max_tokens": ("INT", {"default": 256, "min": 1, "max": 16384}),
+                "max_tokens": (
+                    "INT",
+                    {
+                        "default": 256,
+                        "min": 1,
+                        "max": 16384,
+                        "tooltip": "Maximum number of tokens to generate per image. Higher values take longer to compute.",
+                    },
+                ),
                 "temperature": (
                     "FLOAT",
                     {
@@ -27,7 +39,15 @@ class MLXBatchVLMDescribeImage:
                         "tooltip": "Controls randomness. Lower values are more focused and deterministic, higher values are more creative.",
                     },
                 ),
-                "seed": ("INT", {"default": 0, "min": 0, "max": 2**32 - 1}),
+                "seed": (
+                    "INT",
+                    {
+                        "default": 0,
+                        "min": 0,
+                        "max": 2**32 - 1,
+                        "tooltip": "Random seed for generation. Use 0 for a random seed, or a specific number for reproducible results.",
+                    },
+                ),
                 "enable_thinking": (
                     "BOOLEAN",
                     {
