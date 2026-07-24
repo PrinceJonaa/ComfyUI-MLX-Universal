@@ -156,5 +156,5 @@ class T5Tokenizer:
         tokens = self._tokenizer.convert_ids_to_tokens(t)
         return "".join(t.replace("▁", " " if with_sep else "") for t in tokens)
 
-    def tokenize(self, s: str) -> np.array:
-        return [t.item() for t in self.encode(s)[0]]
+    def tokenize(self, s: str) -> np.ndarray:
+        return np.array([t.item() for t in self.encode(s)[0]])

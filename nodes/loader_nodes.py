@@ -4,7 +4,7 @@ from ..runtime.model_loader import load_draft_model, load_unified_mlx_model
 
 class MLXModelLoaderUnified:
     @classmethod
-    def INPUT_TYPES(s) -> dict:
+    def INPUT_TYPES(cls) -> dict:  # noqa: N802
         return {
             "required": {
                 "model_path": (
@@ -42,7 +42,7 @@ class MLXModelLoaderUnified:
         }
 
     RETURN_TYPES = ("MLX_MODEL",)
-    RETURN_NAMES = ("mlx_model",)
+    RETURN_NAMES = ("MLX_MODEL",)
     FUNCTION = "load_model"
     CATEGORY = "MLX Universal/Loaders"
 
@@ -66,7 +66,7 @@ class MLXModelLoaderUnified:
 
 class MLXApplyLoRA:
     @classmethod
-    def INPUT_TYPES(s) -> dict:
+    def INPUT_TYPES(cls) -> dict:  # noqa: N802
         return {
             "required": {
                 "mlx_model": ("MLX_MODEL",),
@@ -81,7 +81,7 @@ class MLXApplyLoRA:
         }
 
     RETURN_TYPES = ("MLX_MODEL",)
-    RETURN_NAMES = ("mlx_model",)
+    RETURN_NAMES = ("MLX_MODEL",)
     FUNCTION = "apply_lora"
     CATEGORY = "MLX Universal/Loaders"
 
@@ -104,7 +104,7 @@ class MLXApplyLoRA:
 
 class MLXDraftModelLoader:
     @classmethod
-    def INPUT_TYPES(s) -> dict:
+    def INPUT_TYPES(cls) -> dict:  # noqa: N802
         return {
             "required": {
                 "model_path": (

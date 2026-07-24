@@ -3,7 +3,7 @@ from ..runtime.registry import cache_stats, clear_all_caches
 
 class MLXClearCache:
     @classmethod
-    def INPUT_TYPES(cls) -> dict:
+    def INPUT_TYPES(cls) -> dict:  # noqa: N802
         return {"required": {}}
 
     @classmethod
@@ -27,7 +27,7 @@ class MLXClearCache:
 
 class MLXCacheStats:
     @classmethod
-    def INPUT_TYPES(cls) -> dict:
+    def INPUT_TYPES(cls) -> dict:  # noqa: N802
         return {"required": {}}
 
     @classmethod
