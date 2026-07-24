@@ -71,6 +71,7 @@ def process_sam3_result(
 
     mask_overlay_pil = Image.fromarray(mask_rgba, mode="RGBA")
     overlay.paste(mask_overlay_pil, (0, 0), mask_overlay_pil)
+    # ComfyUI natively expects image tensors scaled [0, 1] in (B, H, W, C) format instead of raw PIL objects.
     out_image = pil_to_tensor(overlay)
 
     if masks_list:

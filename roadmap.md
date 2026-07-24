@@ -1,6 +1,6 @@
 # Roadmap — ComfyUI-MLX-Universal
 
-> Last curated: 2026-07-11 at commit fbb4f37
+> Last curated: 2026-07-24 at commit 9affdf7
 > This file reflects verified current state, not aspiration. Every entry has
 > supporting evidence in the codebase or commit history — no entry is here
 > on a guess.
@@ -13,6 +13,12 @@
 - Why it matters: High cyclomatic complexity creates monolithic, untestable functions. Breaking them down into modular mapping pipelines reduces the risk of regression during future updates.
 
 ## Planned
+
+### [RM-018] Decouple Text Embedding loading from generation nodes
+- Status: Planned
+- Evidence: `MLXTextEmbedding.generate_embedding` in `nodes/embedding_nodes.py` takes `model_path` directly instead of a pre-loaded model.
+- Why it matters: UI generation nodes should not handle IO. Embedding models should be loaded by a dedicated loader node to prevent redundant disk reads.
+
 
 ### [RM-016] Modularize model_io.py in diffusionkit
 - Status: Planned
