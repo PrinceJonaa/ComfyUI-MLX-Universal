@@ -58,3 +58,45 @@ class TestBatchNodes(unittest.TestCase):
             draft_model=None,
             draft_kind="dflash",
         )
+
+    def test_batch_lm_node_delegates_to_runtime(self):
+        model = self.LoadedMLXModel(
+            family="mlx-lm",
+            model_path="mock-path",
+            model_type="mlx-lm",
+            trust_remote_code=False,
+            quantize_activations=False,
+            model=MagicMock(),
+            processor=MagicMock(),
+        )
+        node = self.batch_nodes.MLXBatchLMGenerateText()
+
+        with patch.object(
+            self.batch_nodes, "execute_batch_text_generation", return_value="done"
+        ) as execute:
+            result = node.generate_batch(
+                mlx_model=model,
+                prompt="p1\n---\np2",
+                delimiter="\n---\n",
+                max_tokens=128,
+                temperature=0.5,
+                top_p=0.9,
+                seed=7,
+                enable_thinking=False,
+                thinking_budget=0,
+                draft_model=None,
+            )
+
+        self.assertEqual(result, ("done",))
+        execute.assert_called_once_with(
+            mlx_model=model,
+            prompt="p1\n---\np2",
+            delimiter="\n---\n",
+            max_tokens=128,
+            temperature=0.5,
+            top_p=0.9,
+            seed=7,
+            enable_thinking=False,
+            thinking_budget=0,
+            draft_model=None,
+        )
