@@ -192,8 +192,7 @@ def execute_batch_image_description(
 
         results.append(response)
 
-        # explicitly evaluate arrays and drop references
-        mx.eval()
+        # directly clear the metal cache for memory management between operations
         mx.metal.clear_cache()
 
     print("Batch image description complete.")
