@@ -10,7 +10,13 @@ class MLXSAM3Predictor:
             "required": {
                 "mlx_model": ("MLX_MODEL",),
                 "image": ("IMAGE",),
-                "text_prompt": ("STRING", {"default": "a dog"}),
+                "text_prompt": (
+                    "STRING",
+                    {
+                        "default": "a dog",
+                        "tooltip": "Text prompt describing the object to segment.",
+                    },
+                ),
                 "score_threshold": (
                     "FLOAT",
                     {

@@ -54,6 +54,7 @@ class MLXModelLoaderUnified:
         quantize_activations: bool,
         adapter_path: str = "",
     ) -> tuple:
+        print(f"Loading unified MLX model from {model_path}...")
         loaded = load_unified_mlx_model(
             model_path=model_path,
             model_type=model_type,
@@ -92,6 +93,7 @@ class MLXApplyLoRA:
         # LoRA weights are fused at load-time rather than dynamically applied to existing instances to ensure safe tracking within the MLX unified memory cache
         print(f"Intercepting MLX Model payload to fuse LoRA adapter: {adapter_path}")
 
+        print(f"Loading unified MLX model from {mlx_model.model_path}...")
         loaded = load_unified_mlx_model(
             model_path=mlx_model.model_path,
             model_type=mlx_model.model_type,
@@ -125,8 +127,11 @@ class MLXDraftModelLoader:
 
     def load_model(self, model_path: str, model_family: str) -> tuple:
         if not model_path:
-            raise ValueError("Draft model path cannot be empty.")
+            raise ValueError(
+                "Expected a valid draft model path but found an empty string. Please provide a Hugging Face repo ID or local path."
+            )
 
+        print(f"Loading MLX draft model from {model_path}...")
         loaded = load_draft_model(model_path, model_family)
         return (loaded,)
 

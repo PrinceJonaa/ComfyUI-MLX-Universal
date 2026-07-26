@@ -12,7 +12,10 @@ class MLXVideoGenerator:
             "required": {
                 "model_repo_or_dir": (
                     "STRING",
-                    {"default": "mlx-community/LTX-2-dev-bf16"},
+                    {
+                        "default": "mlx-community/LTX-2-dev-bf16",
+                        "tooltip": "Hugging Face repository ID or local directory path for the video model.",
+                    },
                 ),
                 "prompt": (
                     "STRING",
@@ -44,7 +47,15 @@ class MLXVideoGenerator:
                         "tooltip": "Classifier-Free Guidance (CFG) scale. Higher values closely follow the prompt but may introduce artifacts.",
                     },
                 ),
-                "seed": ("INT", {"default": 42, "min": -1, "max": 2**32 - 1}),
+                "seed": (
+                    "INT",
+                    {
+                        "default": 42,
+                        "min": -1,
+                        "max": 2**32 - 1,
+                        "tooltip": "Random seed for generation.",
+                    },
+                ),
             },
             "optional": {
                 "image": ("IMAGE",),

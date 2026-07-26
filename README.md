@@ -75,7 +75,8 @@ pip install -r requirements.txt
 | ![Active](https://img.shields.io/badge/●-ACTIVE-7c3aed?style=flat-square&labelColor=0d0d0d) | **VAEs** | `DiffusionKit` | Standalone causal image VAE encode/decode nodes. |
 | ![Active](https://img.shields.io/badge/●-ACTIVE-7c3aed?style=flat-square&labelColor=0d0d0d) | **Video** | `mlx_video` | CLI subprocess wrappers supporting Wan2.x, LTX-2, and CogVideoX. |
 | ![Active](https://img.shields.io/badge/●-ACTIVE-7c3aed?style=flat-square&labelColor=0d0d0d) | **Segmentation** | `SAM3` | Open-vocabulary semantic segmentation and object detection. |
-| ![Active](https://img.shields.io/badge/●-ACTIVE-7c3aed?style=flat-square&labelColor=0d0d0d) | **Audio** | `mlx-whisper` | Native Whisper integration. |
+| ![Active](https://img.shields.io/badge/●-ACTIVE-7c3aed?style=flat-square&labelColor=0d0d0d) | **Audio** | `mlx-whisper` | Native Whisper and Kokoro TTS integration. |
+| ![Active](https://img.shields.io/badge/●-ACTIVE-7c3aed?style=flat-square&labelColor=0d0d0d) | **Embeddings** | `mlx-embeddings` | Text embedding generation. |
 | ![Active](https://img.shields.io/badge/●-ACTIVE-7c3aed?style=flat-square&labelColor=0d0d0d) | **Adapters** | `registry.py` | Safe, dynamic LoRA fusions injected directly into the unified memory pool. |
 | ![Active](https://img.shields.io/badge/●-ACTIVE-7c3aed?style=flat-square&labelColor=0d0d0d) | **System** | `mx.metal` | Explicit cache eviction to protect against Mac swap-memory death. |
 
@@ -92,6 +93,8 @@ graph TD
         UI_LoRA[MLX Apply LoRA]
         UI_GenText[MLX Generate Text]
         UI_VLM[MLX Understand Image]
+        UI_BatchVLM[MLX Batch Understand Image]
+        UI_Embed[MLX Generate Text Embedding]
         UI_SAM[MLX Segment Image]
         UI_Vid[MLX Generate Video]
         UI_LoadFlux[MLX Load Flux Model from HF]
@@ -108,6 +111,8 @@ graph TD
         UI_Load --> LN[loader_nodes.py]
         UI_LoRA --> LN
         UI_GenText --> GN[generate_nodes.py]
+        UI_BatchVLM --> BN[batch_nodes.py]
+        UI_Embed --> EN[embedding_nodes.py]
         UI_VLM --> GN
         UI_SAM --> SN[sam_nodes.py]
         UI_Vid --> VN[video_nodes.py]
@@ -124,6 +129,8 @@ graph TD
     subgraph runtime/ [Execution Substrate]
         LN --> Reg{registry.py}
         GN --> Reg
+        BN --> Reg
+        EN --> Reg
         SN --> Reg
         
         GN --> Bridge[bridge.py]

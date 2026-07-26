@@ -43,12 +43,34 @@ class MLXLMGenerateText:
                         "tooltip": "Nucleus sampling. Only tokens with a cumulative probability above this threshold are considered.",
                     },
                 ),
-                "seed": ("INT", {"default": 0, "min": 0, "max": 2**32 - 1}),
+                "seed": (
+                    "INT",
+                    {
+                        "default": 0,
+                        "min": 0,
+                        "max": 2**32 - 1,
+                        "tooltip": "Random seed for generation.",
+                    },
+                ),
             },
             "optional": {
                 "draft_model": ("MLX_DRAFT_MODEL",),
-                "enable_thinking": ("BOOLEAN", {"default": False}),
-                "thinking_budget": ("INT", {"default": 512, "min": 0, "max": 8192}),
+                "enable_thinking": (
+                    "BOOLEAN",
+                    {
+                        "default": False,
+                        "tooltip": "Enable thinking tokens for advanced visual reasoning models like Qwen-VL or LLaVA.",
+                    },
+                ),
+                "thinking_budget": (
+                    "INT",
+                    {
+                        "default": 512,
+                        "min": 0,
+                        "max": 8192,
+                        "tooltip": "Maximum number of tokens allocated for the model's internal thinking process.",
+                    },
+                ),
             },
         }
 
@@ -109,7 +131,15 @@ class MLXVLMDescribeImage:
                         "tooltip": "Controls randomness. Lower values are more focused and deterministic, higher values are more creative.",
                     },
                 ),
-                "seed": ("INT", {"default": 0, "min": 0, "max": 2**32 - 1}),
+                "seed": (
+                    "INT",
+                    {
+                        "default": 0,
+                        "min": 0,
+                        "max": 2**32 - 1,
+                        "tooltip": "Random seed for generation.",
+                    },
+                ),
                 "enable_thinking": (
                     "BOOLEAN",
                     {
