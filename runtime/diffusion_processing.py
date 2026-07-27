@@ -73,6 +73,7 @@ def generate_image(
     )
 
     # Evaluates the latent graph lazily accumulated during sampling loops before returning to ComfyUI to prevent upstream deadlock.
+    # explicit mx.eval required here — deferring evaluation past the tensor bridge boundary locks the PyTorch allocator and causes ComfyUI UI freezes (see #142 equivalent)
     mx.eval(latents)
     print("Latent generation complete.")
     latents = latents.astype(mlx_model.activation_dtype)

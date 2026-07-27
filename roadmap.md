@@ -1,6 +1,6 @@
 # Roadmap — ComfyUI-MLX-Universal
 
-> Last curated: 2026-07-11 at commit fbb4f37
+> Last curated: 2026-07-27 at commit 9affdf7
 > This file reflects verified current state, not aspiration. Every entry has
 > supporting evidence in the codebase or commit history — no entry is here
 > on a guess.
@@ -13,6 +13,17 @@
 - Why it matters: High cyclomatic complexity creates monolithic, untestable functions. Breaking them down into modular mapping pipelines reduces the risk of regression during future updates.
 
 ## Planned
+
+### [RM-019] Centralize batch memory eviction to prevent inline cache clearing in processing loops
+- Status: Planned
+- Evidence: `execute_batch_image_description` in `runtime/generate_processing.py` manually calls `mx.metal.clear_cache()` inside its processing loop, bypassing `registry.py` eviction mechanics.
+- Why it matters: Prevents fragmented memory management and ensures that Apple Silicon unified memory limits are enforced universally by the registry rather than scattered across runtime modules.
+
+### [RM-018] Consolidate duplicated INPUT_TYPES schemas across generate_nodes and batch_nodes
+- Status: Planned
+- Evidence: `MLXBatchVLMDescribeImage.INPUT_TYPES` in `nodes/batch_nodes.py` is a direct copy-paste of `MLXVLMDescribeImage.INPUT_TYPES` from `nodes/generate_nodes.py`.
+- Why it matters: Eliminates schema duplication, ensuring that future parameter additions or tooltip updates to VLM nodes don't drift out of sync between standard and batch processors.
+
 
 ### [RM-016] Modularize model_io.py in diffusionkit
 - Status: Planned

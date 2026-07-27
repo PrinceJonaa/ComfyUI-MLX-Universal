@@ -193,6 +193,7 @@ def execute_batch_image_description(
         results.append(response)
 
         # explicitly evaluate arrays and drop references
+        # evaluated eagerly here to prevent deferred graph accumulation during batch loops from consuming unified memory limits before hitting the tensor bridge
         mx.eval()
         mx.metal.clear_cache()
 
