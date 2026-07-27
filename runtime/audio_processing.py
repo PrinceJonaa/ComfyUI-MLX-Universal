@@ -93,3 +93,27 @@ def execute_kokoro_tts(text: str, voice: str, speed: float) -> dict:
 
     print("TTS generation complete.")
     return audio_out
+
+
+def execute_batch_audio_transcription(audio: dict, model_path: str) -> str:
+    """
+    Executes batched audio transcription using mlx-whisper.
+    Expects a ComfyUI audio dict where waveform has shape [batch_size, channels, samples].
+    Returns transcriptions joined by standard delimiter.
+    """
+    waveform = audio["waveform"]
+    sample_rate = audio["sample_rate"]
+
+    batch_size = waveform.shape[0] if len(waveform.shape) >= 3 else 1
+
+    if batch_size == 1:
+        return execute_audio_transcription(audio, model_path)
+
+    transcriptions = []
+
+    for i in range(batch_size):
+        single_audio = {"waveform": waveform[i : i + 1], "sample_rate": sample_rate}
+        text = execute_audio_transcription(single_audio, model_path)
+        transcriptions.append(text)
+
+    return "\n\n---\n\n".join(transcriptions)

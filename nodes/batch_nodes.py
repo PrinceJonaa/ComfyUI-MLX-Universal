@@ -94,10 +94,49 @@ class MLXBatchVLMDescribeImage:
         return (response,)
 
 
+class MLXBatchWhisperTranscribe:
+    @classmethod
+    def INPUT_TYPES(cls) -> dict:
+        return {
+            "required": {
+                "audio": ("AUDIO",),
+                "model_path": (
+                    "STRING",
+                    {
+                        "default": "mlx-community/whisper-large-v3-turbo",
+                        "tooltip": "Hugging Face repository ID for the Whisper model (e.g., 'mlx-community/whisper-large-v3-turbo').",
+                    },
+                ),
+            }
+        }
+
+    RETURN_TYPES = ("STRING",)
+    RETURN_NAMES = ("text",)
+    FUNCTION = "transcribe"
+    CATEGORY = "MLX Universal/Audio"
+
+    def transcribe(self, audio: dict, model_path: str) -> tuple:
+        if (
+            not isinstance(audio, dict)
+            or "waveform" not in audio
+            or "sample_rate" not in audio
+        ):
+            raise ValueError(
+                "Expected ComfyUI AUDIO dict format but found invalid or missing audio input. Connect a valid audio source node to this input."
+            )
+
+        from ..runtime.audio_processing import execute_batch_audio_transcription
+
+        text = execute_batch_audio_transcription(audio, model_path)
+        return (text,)
+
+
 NODE_CLASS_MAPPINGS = {
     "MLXBatchVLMDescribeImage": MLXBatchVLMDescribeImage,
+    "MLXBatchWhisperTranscribe": MLXBatchWhisperTranscribe,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
     "MLXBatchVLMDescribeImage": "MLX Batch Understand Image",
+    "MLXBatchWhisperTranscribe": "MLX Batch Transcribe Audio (Whisper)",
 }
