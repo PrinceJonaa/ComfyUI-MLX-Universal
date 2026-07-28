@@ -1,0 +1,15 @@
+## What was broken
+- `INPUT_TYPES` methods used `s` instead of `cls` as their first argument, causing linter warnings/non-idiomatic usage.
+- `IS_CHANGED` was missing `kwargs` suppression (`# noqa: N802, ARG003`).
+- `MLXDecoder`, `MLXSampler`, `MLXLoadFlux`, `MLXClipTextEncoder`, and `MLXEncoder` in `nodes/diffusion_nodes.py` incorrectly used lowercase string identifiers for connection schemas (e.g. `mlx_vae` instead of `MLX_VAE`), violating ComfyUI conventions and breaking node inter-compatibility.
+- `MLXEncoder` expected `mlx_model` instead of `mlx_vae` as input, preventing it from utilizing VAE encoding properly.
+- `execute_batch_image_description` in `runtime/generate_processing.py` invoked `mx.eval()` with no arguments, rendering it an ineffective no-op for cache clearing.
+
+## How it was discovered
+I analyzed the codebase and found multiple inconsistencies between ComfyUI connection string requirements (uppercase vs lowercase), unused evaluation statements, and parameter mismatch for VAE encoding.
+
+## Verification
+- Cleaned up node definitions across all UI files in `nodes/`.
+- Validated `diffusion_nodes.py` connections.
+- Removed the empty `mx.eval()` call in `runtime/generate_processing.py`.
+- Ran `make verify` and confirmed all unit tests, linters, and type checkers passed successfully without regression.

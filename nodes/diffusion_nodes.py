@@ -5,8 +5,8 @@ from typing import Any
 
 class MLXDecoder:
     @classmethod
-    def INPUT_TYPES(s) -> dict:
-        return {"required": {"latent_image": ("LATENT",), "mlx_vae": ("mlx_vae",)}}
+    def INPUT_TYPES(cls) -> dict:  # noqa: N802
+        return {"required": {"latent_image": ("LATENT",), "mlx_vae": ("MLX_VAE",)}}
 
     RETURN_TYPES = ("IMAGE",)
     FUNCTION = "decode"
@@ -20,10 +20,10 @@ class MLXDecoder:
 
 class MLXSampler:
     @classmethod
-    def INPUT_TYPES(s) -> dict:
+    def INPUT_TYPES(cls) -> dict:  # noqa: N802
         return {
             "required": {
-                "mlx_model": ("mlx_model",),
+                "mlx_model": ("MLX_MODEL",),
                 "seed": ("INT", {"default": 0, "min": 0, "max": 2**32 - 1}),
                 "steps": ("INT", {"default": 4, "min": 1, "max": 10000}),
                 "cfg": (
@@ -37,7 +37,7 @@ class MLXSampler:
                         "tooltip": "Classifier-Free Guidance. Base Flux models often use 0, while Schnell/Dev vary.",
                     },
                 ),
-                "mlx_positive_conditioning": ("mlx_conditioning",),
+                "mlx_positive_conditioning": ("MLX_CONDITIONING",),
                 "latent_image": ("LATENT",),
                 "denoise": (
                     "FLOAT",
@@ -81,7 +81,7 @@ class MLXSampler:
 
 class MLXLoadFlux:
     @classmethod
-    def INPUT_TYPES(s) -> dict:
+    def INPUT_TYPES(cls) -> dict:  # noqa: N802
         return {
             "required": {
                 "model_version": (
@@ -94,7 +94,7 @@ class MLXLoadFlux:
             }
         }
 
-    RETURN_TYPES = ("mlx_model", "mlx_vae", "mlx_conditioning")
+    RETURN_TYPES = ("MLX_MODEL", "MLX_VAE", "MLX_CONDITIONING")
     FUNCTION = "load_flux_model"
     CATEGORY = "MLX Universal/Loaders"
 
@@ -117,15 +117,15 @@ class MLXLoadFlux:
 
 class MLXClipTextEncoder:
     @classmethod
-    def INPUT_TYPES(s) -> dict:
+    def INPUT_TYPES(cls) -> dict:  # noqa: N802
         return {
             "required": {
                 "text": ("STRING", {"multiline": True, "dynamicPrompts": True}),
-                "mlx_conditioning": ("mlx_conditioning", {"forceInput": True}),
+                "mlx_conditioning": ("MLX_CONDITIONING", {"forceInput": True}),
             }
         }
 
-    RETURN_TYPES = ("mlx_conditioning",)
+    RETURN_TYPES = ("MLX_CONDITIONING",)
     FUNCTION = "encode"
     CATEGORY = "MLX Universal/Diffusion"
 
@@ -137,18 +137,18 @@ class MLXClipTextEncoder:
 
 class MLXEncoder:
     @classmethod
-    def INPUT_TYPES(s) -> dict:
-        return {"required": {"image": ("IMAGE",), "mlx_model": ("mlx_model",)}}
+    def INPUT_TYPES(cls) -> dict:  # noqa: N802
+        return {"required": {"image": ("IMAGE",), "mlx_vae": ("MLX_VAE",)}}
 
     RETURN_TYPES = ("LATENT",)
     RETURN_NAMES = ("latent_image",)
     FUNCTION = "encode"
     CATEGORY = "MLX Universal/Diffusion"
 
-    def encode(self, image, mlx_model) -> tuple:
+    def encode(self, image, mlx_vae) -> tuple:
         from ..runtime.diffusion_processing import encode_image
 
-        return encode_image(image, mlx_model)
+        return encode_image(image, mlx_vae)
 
 
 NODE_CLASS_MAPPINGS = {
