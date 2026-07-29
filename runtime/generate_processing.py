@@ -198,3 +198,61 @@ def execute_batch_image_description(
 
     print("Batch image description complete.")
     return "\n\n---\n\n".join(results)
+
+
+def execute_batch_text_generation(
+    mlx_model: LoadedMLXModel,
+    prompt: str,
+    max_tokens: int,
+    temperature: float,
+    top_p: float,
+    seed: int,
+    draft_model: Any = None,
+    enable_thinking: bool = False,
+    thinking_budget: int = 512,
+) -> str:
+    """
+    Executes batch text generation using mlx-lm.
+    """
+    mx.random.seed(seed)
+    import mlx_lm
+    from mlx_lm.sample_utils import make_sampler
+
+    tokenizer = mlx_model.processor
+    sampler = make_sampler(temp=temperature, top_p=top_p)
+    gen_kwargs: dict[str, Any] = {
+        "sampler": sampler,
+        "max_tokens": max_tokens,
+        "verbose": False,
+        "enable_thinking": enable_thinking,
+        "thinking_budget": thinking_budget,
+    }
+    if draft_model is not None:
+        gen_kwargs["draft_model"] = draft_model
+
+    prompts = [p.strip() for p in prompt.split("\n") if p.strip()]
+    results = []
+
+    print(f"Generating text for batch of {len(prompts)} prompts...")
+    for i, p in enumerate(prompts):
+        print(f"Processing prompt {i + 1}/{len(prompts)}...")
+        if hasattr(tokenizer, "chat_template") and tokenizer.chat_template is not None:
+            messages = [{"role": "user", "content": p}]
+            formatted_prompt = tokenizer.apply_chat_template(
+                messages, tokenize=False, add_generation_prompt=True
+            )
+        else:
+            formatted_prompt = p
+
+        response = mlx_lm.generate(
+            mlx_model.model,
+            tokenizer,  # type: ignore[arg-type]
+            prompt=formatted_prompt,
+            **gen_kwargs,
+        )
+        results.append(response)
+
+        mx.metal.clear_cache()
+
+    print("Batch text generation complete.")
+    return "\n\n---\n\n".join(results)

@@ -94,10 +94,128 @@ class MLXBatchVLMDescribeImage:
         return (response,)
 
 
+class MLXBatchLMGenerateText:
+    @classmethod
+    def INPUT_TYPES(cls) -> dict:
+        return {
+            "required": {
+                "mlx_model": ("MLX_MODEL",),
+                "prompt": (
+                    "STRING",
+                    {
+                        "multiline": True,
+                        "default": "Explain quantum computing.\nWhat is a black hole?",
+                    },
+                ),
+                "max_tokens": ("INT", {"default": 256, "min": 1, "max": 16384}),
+                "temperature": (
+                    "FLOAT",
+                    {
+                        "default": 0.7,
+                        "min": 0.0,
+                        "max": 2.0,
+                        "step": 0.05,
+                        "tooltip": "Controls randomness.",
+                    },
+                ),
+                "top_p": (
+                    "FLOAT",
+                    {
+                        "default": 0.9,
+                        "min": 0.0,
+                        "max": 1.0,
+                        "step": 0.05,
+                        "tooltip": "Nucleus sampling.",
+                    },
+                ),
+                "seed": ("INT", {"default": 0, "min": 0, "max": 2**32 - 1}),
+            },
+            "optional": {
+                "draft_model": ("MLX_DRAFT_MODEL",),
+                "enable_thinking": ("BOOLEAN", {"default": False}),
+                "thinking_budget": ("INT", {"default": 512, "min": 0, "max": 8192}),
+            },
+        }
+
+    RETURN_TYPES = ("STRING",)
+    RETURN_NAMES = ("text",)
+    FUNCTION = "generate"
+    CATEGORY = "MLX Universal/LM"
+
+    def generate(
+        self,
+        mlx_model: LoadedMLXModel,
+        prompt: str,
+        max_tokens: int,
+        temperature: float,
+        top_p: float,
+        seed: int,
+        draft_model: Any = None,
+        enable_thinking: bool = False,
+        thinking_budget: int = 512,
+    ) -> tuple:
+        if mlx_model.family != "mlx-lm":
+            raise ValueError(
+                f"Expected model family 'mlx-lm' but found '{mlx_model.family}'."
+            )
+        from ..runtime.generate_processing import execute_batch_text_generation
+
+        response = execute_batch_text_generation(
+            mlx_model=mlx_model,
+            prompt=prompt,
+            max_tokens=max_tokens,
+            temperature=temperature,
+            top_p=top_p,
+            seed=seed,
+            draft_model=draft_model,
+            enable_thinking=enable_thinking,
+            thinking_budget=thinking_budget,
+        )
+        return (response,)
+
+
+class MLXBatchWhisperTranscribe:
+    @classmethod
+    def INPUT_TYPES(cls) -> dict:
+        return {
+            "required": {
+                "audio": ("AUDIO",),
+                "model_path": (
+                    "STRING",
+                    {
+                        "default": "mlx-community/whisper-large-v3-turbo",
+                        "tooltip": "Hugging Face repo.",
+                    },
+                ),
+            }
+        }
+
+    RETURN_TYPES = ("STRING",)
+    RETURN_NAMES = ("text",)
+    FUNCTION = "transcribe"
+    CATEGORY = "MLX Universal/Audio"
+
+    def transcribe(self, audio: dict, model_path: str) -> tuple:
+        if (
+            not isinstance(audio, dict)
+            or "waveform" not in audio
+            or "sample_rate" not in audio
+        ):
+            raise ValueError("Expected ComfyUI AUDIO dict format.")
+        from ..runtime.audio_processing import execute_batch_audio_transcription
+
+        text = execute_batch_audio_transcription(audio, model_path)
+        return (text,)
+
+
 NODE_CLASS_MAPPINGS = {
     "MLXBatchVLMDescribeImage": MLXBatchVLMDescribeImage,
+    "MLXBatchLMGenerateText": MLXBatchLMGenerateText,
+    "MLXBatchWhisperTranscribe": MLXBatchWhisperTranscribe,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
     "MLXBatchVLMDescribeImage": "MLX Batch Understand Image",
+    "MLXBatchLMGenerateText": "MLX Batch Generate Text",
+    "MLXBatchWhisperTranscribe": "MLX Batch Transcribe Audio (Whisper)",
 }
