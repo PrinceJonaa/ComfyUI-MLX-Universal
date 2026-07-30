@@ -3,6 +3,21 @@ import torch
 from PIL import Image
 
 
+def _mlx_to_numpy(mlx_tensor) -> np.ndarray:
+    """
+    Evaluates an MLX array and converts it to a NumPy array safely.
+    Handles downcasting bfloat16 to float32 to prevent numerical issues across the bridge.
+    """
+    import mlx.core as mx
+
+    mx.eval(mlx_tensor)
+    if mlx_tensor.dtype == mx.bfloat16:
+        mlx_tensor = mlx_tensor.astype(mx.float32)
+        mx.eval(mlx_tensor)
+        return np.array(mlx_tensor)
+    return np.array(mlx_tensor)
+
+
 def tensor_to_pil(image_tensor: torch.Tensor) -> list[Image.Image]:
     """Convert ComfyUI IMAGE tensor (B, H, W, C) to a list of PIL Images."""
     pil_images = []
@@ -31,17 +46,9 @@ def pil_to_tensor(pil_image: Image.Image) -> torch.Tensor:
 
 def mlx_to_torch(mlx_tensor) -> torch.Tensor:
     """Convert an MLX array to a ComfyUI IMAGE tensor (B, H, W, C)."""
-    import mlx.core as mx
-
     # MLX is usually (B, H, W, C) but may have different types
     # Prevents silent data corruption or performance bottlenecks when PyTorch accesses uncomputed lazy arrays
-    mx.eval(mlx_tensor)
-    if mlx_tensor.dtype == mx.bfloat16:
-        mlx_tensor = mlx_tensor.astype(mx.float32)
-        mx.eval(mlx_tensor)
-        np_arr = np.array(mlx_tensor)
-    else:
-        np_arr = np.array(mlx_tensor)
+    np_arr = _mlx_to_numpy(mlx_tensor)
 
     tensor = torch.from_numpy(np_arr)
     if tensor.dim() == 3:
@@ -62,16 +69,8 @@ def torch_to_mlx(torch_tensor: torch.Tensor):
 
 def mlx_to_latent(mlx_tensor) -> dict:
     """Convert an MLX latent array into a ComfyUI-compliant latent dictionary."""
-    import mlx.core as mx
-
     # Explicit evaluation prevents latent structures from retaining uncomputed graphs that deadlock the PyTorch backend.
-    mx.eval(mlx_tensor)
-    if mlx_tensor.dtype == mx.bfloat16:
-        mlx_tensor = mlx_tensor.astype(mx.float32)
-        mx.eval(mlx_tensor)
-        np_arr = np.array(mlx_tensor)
-    else:
-        np_arr = np.array(mlx_tensor)
+    np_arr = _mlx_to_numpy(mlx_tensor)
     torch_tensor = torch.from_numpy(np_arr)
     # ComfyUI natively expects latents to be packaged as a dictionary with a 'samples' key rather than a raw tensor.
     return {"samples": torch_tensor}
