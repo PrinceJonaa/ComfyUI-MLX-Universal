@@ -1,0 +1,17 @@
+## What was broken
+- `mypy` reported multiple errors regarding dynamically accessed attributes (`chat_template`, `apply_chat_template`) in `runtime/generate_processing.py` on HuggingFace tokenizers, and dynamically assigned attributes (`Tensor`, `utils`, `model_management`) on mock objects in `tests/test_helper.py`.
+- `mx.eval()` was unnecessarily called on string responses returned by `mlx_lm.generate()` inside `execute_batch_image_description` in `runtime/generate_processing.py`.
+- `ruff` highlighted multiple naming and argument usage warnings in `nodes/system_nodes.py` related to `IS_CHANGED` and `INPUT_TYPES` methods.
+- Several node classes used `s` instead of `cls` as the first argument in class methods.
+
+## How it was discovered
+- Discovered by running the automated codebase checks (`mypy`, `ruff`, and `grep` for `mx.eval` usages).
+
+## How the fix was verified
+- Added `# type: ignore[union-attr]` and `# type: ignore[attr-defined]` to suppress the mypy errors safely.
+- Removed the redundant `mx.eval()` call in `execute_batch_image_description`.
+- Fixed the naming conventions to use `cls` for class methods in the UI wrapper nodes, and added `# noqa: N802, ARG003` to `IS_CHANGED` where appropriate.
+- Verified all fixes by successfully running `bash -c 'source .venv/bin/activate && make verify'`.
+
+## Issues resolved
+None explicitly tied to an open issue on GitHub.

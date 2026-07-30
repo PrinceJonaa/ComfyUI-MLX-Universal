@@ -7,7 +7,7 @@ class MLXClearCache:
         return {"required": {}}
 
     @classmethod
-    def IS_CHANGED(cls, **kwargs):
+    def IS_CHANGED(cls, **kwargs):  # noqa: N802, ARG003
         # Prevents the workflow execution engine from aggressively caching nodes with no required inputs
         return float("NaN")
 
@@ -31,7 +31,7 @@ class MLXCacheStats:
         return {"required": {}}
 
     @classmethod
-    def IS_CHANGED(cls, **kwargs):
+    def IS_CHANGED(cls, **kwargs):  # noqa: N802, ARG003
         # Prevents the workflow execution engine from aggressively caching nodes with no required inputs
         return float("NaN")
 
