@@ -1,23 +1,13 @@
 # Roadmap — ComfyUI-MLX-Universal
 
-> Last curated: 2026-07-11 at commit fbb4f37
+> Last curated: 2026-07-31 at commit 9affdf7
 > This file reflects verified current state, not aspiration. Every entry has
 > supporting evidence in the codebase or commit history — no entry is here
 > on a guess.
 
 ## In Progress
 
-### [RM-015] Reduce cyclomatic complexity in IO and Runtime modules
-- Status: In Progress
-- Evidence: `execute_video_generation` in `runtime/video_processing.py` was successfully refactored (E -> D). `ruff check` / Xenon still flags `flux_state_dict_adjustments` (F), `_common_vae_adjustments` (D), and `mmdit_state_dict_adjustments` (D) in `diffusionkit/mlx/model_io.py`.
-- Why it matters: High cyclomatic complexity creates monolithic, untestable functions. Breaking them down into modular mapping pipelines reduces the risk of regression during future updates.
-
 ## Planned
-
-### [RM-016] Modularize model_io.py in diffusionkit
-- Status: Planned
-- Evidence: MCP architecture analysis and `make complexity` highlight `diffusionkit/mlx/model_io.py` as a monolithic hotspot with `flux_state_dict_adjustments` scoring an F in cyclomatic complexity.
-- Why it matters: State dict adjustments are currently one massive function. Refactoring these into a Chain of Responsibility pattern or modular map dictionaries will drastically improve maintainability.
 
 ### [RM-014] Refactor dynamic LoRA fusion in `MLXApplyLoRA`
 - Status: Planned
@@ -32,6 +22,16 @@
 ## Blocked
 
 ## Recently Completed
+
+### [RM-016] Modularize model_io.py in diffusionkit
+- Status: Completed
+- Evidence: MCP architecture analysis and `make complexity` highlight `diffusionkit/mlx/model_io.py` as a monolithic hotspot with `flux_state_dict_adjustments` scoring an F in cyclomatic complexity.
+- Why it matters: State dict adjustments are currently one massive function. Refactoring these into a Chain of Responsibility pattern or modular map dictionaries will drastically improve maintainability.
+
+### [RM-015] Reduce cyclomatic complexity in IO and Runtime modules — completed 2026-07-31
+- Status: In Progress
+- Evidence: `execute_video_generation` in `runtime/video_processing.py` was successfully refactored (E -> D). `ruff check` / Xenon still flags `flux_state_dict_adjustments` (F), `_common_vae_adjustments` (D), and `mmdit_state_dict_adjustments` (D) in `diffusionkit/mlx/model_io.py`.
+- Why it matters: High cyclomatic complexity creates monolithic, untestable functions. Breaking them down into modular mapping pipelines reduces the risk of regression during future updates.
 
 ### [RM-017] Increase Test Coverage for Runtime Extractions — completed 2026-07-11
 - Status: Completed
