@@ -32,7 +32,7 @@ from .model_io import (
     load_vae_decoder,
     load_vae_encoder,
 )
-from .sampler import FluxSampler, ModelSamplingDiscreteFlow
+from .sampler import BaseSampler, FluxSampler, ModelSamplingDiscreteFlow
 
 logger = get_logger(__name__)
 
@@ -66,7 +66,7 @@ class DiffusionPipeline:
         self.low_memory_mode = low_memory_mode
         self.model = _DEFAULT_MODEL
         self.model_version = model_version
-        self.sampler = ModelSamplingDiscreteFlow(shift=shift)
+        self.sampler: BaseSampler = ModelSamplingDiscreteFlow(shift=shift)
         self.latent_format: Union[SD3LatentFormat, FluxLatentFormat] = SD3LatentFormat()
         self.use_clip_g = True
         self.check_and_load_models()
@@ -535,7 +535,7 @@ class DiffusionPipeline:
             logger.warning(
                 f"Warning: image shape is not divisible by 64, downsampling to {W}x{H}"
             )
-            img = img.resize((W, H), Image.LANCZOS)  # use desired downsampling filter
+            img = img.resize((W, H), Image.Resampling.LANCZOS)  # type: ignore[assignment]
 
         img = mx.array(np.array(img))
         img = (img[:, :, :3].astype(mx.float32) / 255) * 2 - 1.0
@@ -607,7 +607,7 @@ class FluxPipeline(DiffusionPipeline):
         self.low_memory_mode = low_memory_mode
         self.model = _DEFAULT_MODEL
         self.model_version = model_version
-        self.sampler = FluxSampler(shift=shift)
+        self.sampler: BaseSampler = FluxSampler(shift=shift)
         self.latent_format = FluxLatentFormat()
         self.use_t5 = True
         self.use_clip_g = False

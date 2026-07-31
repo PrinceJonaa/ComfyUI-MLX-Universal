@@ -7,36 +7,36 @@ def bytes2gigabytes(n: int) -> int:
     return int(n / 1024**3)
 
 
-def image_psnr(reference: Image, proxy: Image) -> float:
+def image_psnr(reference: Image.Image, proxy: Image.Image) -> float:
     """Peak-Signal-to-Noise-Ratio in dB between a reference
-    and a proxy PIL.Image
+    and a proxy Image.Image
     """
-    reference = np.asarray(reference)
-    proxy = np.asarray(proxy)
+    reference_np = np.asarray(reference)
+    proxy_np = np.asarray(proxy)
 
-    assert reference.squeeze().shape == proxy.squeeze().shape, (
-        f"{reference.shape} is incompatible with {proxy.shape}!"
+    assert reference_np.squeeze().shape == proxy_np.squeeze().shape, (
+        f"{reference_np.shape} is incompatible with {proxy_np.shape}!"
     )
-    reference = reference.flatten()
-    proxy = proxy.flatten()
+    reference_np = reference_np.flatten()
+    proxy_np = proxy_np.flatten()
 
-    peak_signal = np.abs(reference).max()
-    mse = np.sqrt(np.mean((reference - proxy) ** 2))
+    peak_signal = np.abs(reference_np).max()
+    mse = np.sqrt(np.mean((reference_np - proxy_np) ** 2))
     return 20 * np.log10((peak_signal + 1e-5) / (mse + 1e-10))
 
 
-def compute_psnr(reference: np.array, proxy: np.array) -> float:
+def compute_psnr(reference: np.ndarray, proxy: np.ndarray) -> float:
     """Peak-Signal-to-Noise-Ratio in dB between a reference
-    and a proxy np.array
+    and a proxy np.ndarray
     """
     assert reference.squeeze().shape == proxy.squeeze().shape, (
         f"{reference.shape} is incompatible with {proxy.shape}!"
     )
-    reference = reference.flatten()
-    proxy = proxy.flatten()
+    reference_flat = reference.flatten()
+    proxy_flat = proxy.flatten()
 
-    peak_signal = np.abs(reference).max()
-    mse = np.sqrt(np.mean((reference - proxy) ** 2))
+    peak_signal = np.abs(reference_flat).max()
+    mse = np.sqrt(np.mean((reference_flat - proxy_flat) ** 2))
     return 20 * np.log10((peak_signal + 1e-5) / (mse + 1e-10))
 
 

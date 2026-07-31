@@ -29,7 +29,7 @@ class MMDiT(nn.Module):
         self.config = config
 
         if config.guidance_embed:
-            self.guidance_in = MLPEmbedder(
+            self.guidance_in: nn.Module = MLPEmbedder(
                 in_dim=config.frequency_embed_dim, hidden_dim=config.hidden_size
             )
         else:
@@ -40,7 +40,7 @@ class MMDiT(nn.Module):
 
         if config.pos_embed_type == PositionalEncoding.LearnedInputEmbedding:
             self.x_pos_embedder = LatentImagePositionalEmbedding(config)
-            self.pre_sdpa_rope = nn.Identity()
+            self.pre_sdpa_rope: nn.Module = nn.Identity()
         elif config.pos_embed_type == PositionalEncoding.PreSDPARope:
             assert config.rope_axes_dim is not None
             self.pre_sdpa_rope = RoPE(
@@ -69,7 +69,7 @@ class MMDiT(nn.Module):
         ]
 
         if config.depth_unified > 0:
-            self.unified_transformer_blocks = [
+            self.unified_transformer_blocks: list[nn.Module] = [
                 UnifiedTransformerBlock(config) for _ in range(config.depth_unified)
             ]
 
@@ -135,7 +135,7 @@ class MMDiT(nn.Module):
                     )
 
             if self.config.depth_unified > 0:
-                for block in self.unified_transformer_blocks:
+                for block in self.unified_transformer_blocks:  # type: ignore[assignment]
                     if not hasattr(block.transformer_block, "_modulation_params"):
                         block.transformer_block._modulation_params = dict()
                     block.transformer_block._modulation_params[timestep_key] = (
@@ -223,7 +223,7 @@ class MMDiT(nn.Module):
         # MultiModalTransformer layers
         if self.config.depth_multimodal > 0:
             for bidx, block in enumerate(self.multimodal_transformer_blocks):
-                latent_image_embeddings, token_level_text_embeddings = block(
+                latent_image_embeddings, token_level_text_embeddings = block(  # type: ignore[call-arg]
                     latent_image_embeddings,
                     token_level_text_embeddings,
                     timestep,
@@ -236,8 +236,8 @@ class MMDiT(nn.Module):
                 (token_level_text_embeddings, latent_image_embeddings), axis=1
             )
 
-            for bidx, block in enumerate(self.unified_transformer_blocks):
-                latent_unified_embeddings = block(
+            for bidx, block in enumerate(self.unified_transformer_blocks):  # type: ignore[assignment]
+                latent_unified_embeddings = block(  # type: ignore[call-arg]
                     latent_unified_embeddings,
                     timestep,
                     positional_encodings=positional_encodings,
@@ -414,7 +414,7 @@ class TransformerBlock(nn.Module):
             self.norm2 = LayerNorm(config.hidden_size, eps=config.layer_norm_eps)
 
         if skip_post_sdpa:
-            self.attn.o_proj = nn.Identity()
+            self.attn.o_proj = nn.Identity()  # type: ignore[assignment]
         else:
             self.mlp = FFN(
                 embed_dim=config.hidden_size,
@@ -627,10 +627,10 @@ class MultiModalTransformerBlock(nn.Module):
 
         if self.config.pos_embed_type == PositionalEncoding.PreSDPARope:
             assert positional_encodings is not None
-            multimodal_sdpa_inputs["q"] = RoPE.apply(
+            multimodal_sdpa_inputs["q"] = RoPE.apply_rope(
                 multimodal_sdpa_inputs["q"], positional_encodings
             )
-            multimodal_sdpa_inputs["k"] = RoPE.apply(
+            multimodal_sdpa_inputs["k"] = RoPE.apply_rope(
                 multimodal_sdpa_inputs["k"], positional_encodings
             )
 
@@ -720,10 +720,10 @@ class UnifiedTransformerBlock(nn.Module):
 
         if self.config.pos_embed_type == PositionalEncoding.PreSDPARope:
             assert positional_encodings is not None
-            multimodal_sdpa_inputs["q"] = RoPE.apply(
+            multimodal_sdpa_inputs["q"] = RoPE.apply_rope(
                 multimodal_sdpa_inputs["q"], positional_encodings
             )
-            multimodal_sdpa_inputs["k"] = RoPE.apply(
+            multimodal_sdpa_inputs["k"] = RoPE.apply_rope(
                 multimodal_sdpa_inputs["k"], positional_encodings
             )
 
@@ -929,7 +929,7 @@ class RoPE(nn.Module):
         return self.rope_embeddings
 
     @staticmethod
-    def apply(q_or_k: mx.array, rope: mx.array) -> mx.array:
+    def apply_rope(q_or_k: mx.array, rope: mx.array) -> mx.array:
         in_dtype = q_or_k.dtype
         q_or_k = q_or_k.astype(mx.float32).reshape(*q_or_k.shape[:-1], -1, 1, 2)
         return (
@@ -956,7 +956,7 @@ def affine_transform(
     x: mx.array,
     shift: mx.array,
     residual_scale: mx.array,
-    norm_module: nn.Module = None,
+    norm_module: nn.Module | None = None,
 ) -> mx.array:
     """Affine transformation (Used for Adaptive LayerNorm Modulation)"""
     if x.shape[0] == 1 and norm_module is not None:

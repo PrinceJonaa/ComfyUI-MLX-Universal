@@ -29,10 +29,10 @@ def execute_text_generation(
     from mlx_lm.sample_utils import make_sampler
 
     tokenizer = mlx_model.processor
-    if hasattr(tokenizer, "chat_template") and tokenizer.chat_template is not None:
+    if hasattr(tokenizer, "chat_template") and tokenizer.chat_template is not None:  # type: ignore[union-attr]
         messages = [{"role": "user", "content": prompt}]
         # tokenize=False ensures the template returns a formatted string instead of token IDs, which mlx_lm.generate expects.
-        formatted_prompt = tokenizer.apply_chat_template(
+        formatted_prompt = tokenizer.apply_chat_template(  # type: ignore[union-attr]
             messages, tokenize=False, add_generation_prompt=True
         )
     else:
@@ -55,7 +55,7 @@ def execute_text_generation(
     print(f"Generating text up to {max_tokens} tokens...")
     response = mlx_lm.generate(
         mlx_model.model,
-        tokenizer,
+        tokenizer,  # type: ignore[arg-type]
         prompt=formatted_prompt,
         **gen_kwargs,
     )

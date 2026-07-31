@@ -3,7 +3,7 @@ import torch
 
 class MLXTextEmbedding:
     @classmethod
-    def INPUT_TYPES(s) -> dict:
+    def INPUT_TYPES(s) -> dict[str, dict[str, tuple]]:
         return {
             "required": {
                 "text": ("STRING", {"multiline": True, "default": "I like reading"}),
