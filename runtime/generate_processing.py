@@ -192,8 +192,8 @@ def execute_batch_image_description(
 
         results.append(response)
 
-        # explicitly evaluate arrays and drop references
-        mx.eval()
+        # mlx_vlm.generate returns a Python string, not an MLX array. No mx.eval() needed.
+        # Just clear the unified memory cache between batch iterations.
         mx.metal.clear_cache()
 
     print("Batch image description complete.")
