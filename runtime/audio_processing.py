@@ -93,3 +93,48 @@ def execute_kokoro_tts(text: str, voice: str, speed: float) -> dict:
 
     print("TTS generation complete.")
     return audio_out
+
+
+def execute_batch_audio_transcription(audio: dict, model_path: str) -> str:
+    """
+    Executes batch audio transcription using mlx-whisper.
+    """
+    import mlx_whisper
+
+    from .model_loader import track_audio_model
+
+    track_audio_model(model_path)
+
+    waveform = audio["waveform"]
+    sample_rate = audio["sample_rate"]
+
+    if not isinstance(waveform, torch.Tensor):
+        waveform = torch.from_numpy(np.array(waveform).astype(np.float32))
+
+    batch_size = waveform.shape[0]
+
+    temp_dir = folder_paths.get_temp_directory()
+    uid = uuid.uuid4().hex
+
+    results = []
+    print(f"Transcribing batch of {batch_size} audios using model '{model_path}'...")
+
+    for i in range(batch_size):
+        if waveform.dim() >= 3:
+            audio_np = waveform[i].mean(dim=0).cpu().numpy().astype(np.float32)
+        else:
+            audio_np = waveform[i].cpu().numpy().astype(np.float32)
+
+        tmp_path = os.path.join(temp_dir, f"audio_batch_{uid}_{i}.wav")
+        sf.write(tmp_path, audio_np, sample_rate)
+
+        try:
+            print(f"Transcribing audio {i + 1}/{batch_size}...")
+            res = mlx_whisper.transcribe(tmp_path, path_or_hf_repo=model_path)
+            results.append(res.get("text", "").strip())
+        finally:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+
+    print("Batch audio transcription complete.")
+    return "\n\n---\n\n".join(results)
