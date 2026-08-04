@@ -263,6 +263,7 @@ def load_embedding_model(model_path: str):
 
     return get_or_load_model(cache_key, _loader)
 
+
 def load_sd3_pipeline(model_version: str):
     """
     Loads an SD3 Pipeline model, downloading it if necessary, and tracks it via the registry.

@@ -115,7 +115,6 @@ class MLXLoadFlux:
         return (model, model.decoder, clip)
 
 
-
 class MLXLoadSD3:
     @classmethod
     def INPUT_TYPES(s) -> dict:
