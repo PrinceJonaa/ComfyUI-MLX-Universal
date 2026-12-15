@@ -8,6 +8,20 @@ from .bridge import tensor_to_pil
 from .data_types import LoadedMLXModel
 
 
+def _to_text(response: Any) -> str:
+    """
+    Normalize the return value of mlx_lm/mlx_vlm ``generate`` to a plain string.
+    Newer mlx-vlm versions return a ``GenerationResult`` object (with a ``.text``
+    attribute) instead of ``str``; ComfyUI STRING outputs must be real strings.
+    """
+    if isinstance(response, str):
+        return response
+    text = getattr(response, "text", None)
+    if isinstance(text, str):
+        return text
+    return str(response)
+
+
 def execute_text_generation(
     mlx_model: LoadedMLXModel,
     prompt: str,
@@ -60,7 +74,7 @@ def execute_text_generation(
         **gen_kwargs,
     )
     print("Text generation complete.")
-    return response
+    return _to_text(response)
 
 
 def execute_image_description(
@@ -118,7 +132,7 @@ def execute_image_description(
         **gen_kwargs,
     )
     print("Image description complete.")
-    return response
+    return _to_text(response)
 
 
 def execute_batch_image_description(
@@ -190,7 +204,7 @@ def execute_batch_image_description(
             **gen_kwargs,
         )
 
-        results.append(response)
+        results.append(_to_text(response))
 
         # explicitly evaluate arrays and drop references
         mx.metal.clear_cache()
@@ -249,7 +263,7 @@ def execute_batch_text_generation(
             prompt=formatted_prompt,
             **gen_kwargs,
         )
-        results.append(response)
+        results.append(_to_text(response))
 
         mx.metal.clear_cache()
 
