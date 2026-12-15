@@ -1,4 +1,5 @@
 import unittest
+from dataclasses import dataclass
 from unittest.mock import MagicMock, patch
 
 from comfyui_mlx_universal.runtime.data_types import LoadedMLXModel
@@ -7,6 +8,13 @@ from comfyui_mlx_universal.runtime.generate_processing import (
     execute_image_description,
     execute_text_generation,
 )
+
+
+@dataclass
+class GenerationResult:
+    """Minimal stand-in for mlx_vlm's GenerationResult (exposes ``.text``)."""
+
+    text: str
 
 
 class TestRuntimeGenerate(unittest.TestCase):
@@ -248,6 +256,85 @@ class TestRuntimeGenerate(unittest.TestCase):
         self.assertEqual(mock_generate.call_count, 2)
         self.assertEqual(mock_apply_chat_template.call_count, 2)
         self.assertEqual(mock_mx.metal.clear_cache.call_count, 2)
+
+    # --- GenerationResult normalization (regression for PYTHON-4E) ---
+
+    @patch("comfyui_mlx_universal.runtime.generate_processing.mx")
+    @patch("mlx_vlm.generate")
+    @patch("mlx_vlm.prompt_utils.apply_chat_template", return_value="formatted")
+    @patch("os.path.exists", return_value=False)
+    @patch("comfyui_mlx_universal.runtime.generate_processing.tensor_to_pil")
+    def test_execute_image_description_unwraps_generation_result(
+        self,
+        mock_tensor_to_pil,
+        mock_os_exists,
+        mock_apply_chat_template,
+        mock_generate,
+        mock_mx,
+    ):
+        mock_tensor_to_pil.return_value = ["img"]
+        mock_generate.return_value = GenerationResult(text="a cat on a mat")
+
+        result = execute_image_description(
+            mlx_model=self.get_mocked_model(),
+            prompt="Describe",
+            max_tokens=64,
+            temperature=0.5,
+            seed=0,
+            enable_thinking=False,
+            thinking_budget=0,
+            image=MagicMock(),
+        )
+
+        self.assertIsInstance(result, str)
+        self.assertEqual(result, "a cat on a mat")
+
+    @patch("comfyui_mlx_universal.runtime.generate_processing.mx")
+    @patch(
+        "mlx_vlm.generate",
+        side_effect=[GenerationResult(text="first"), GenerationResult(text="second")],
+    )
+    @patch("mlx_vlm.prompt_utils.apply_chat_template", return_value="formatted")
+    @patch("comfyui_mlx_universal.runtime.generate_processing.tensor_to_pil")
+    def test_execute_batch_image_description_unwraps_generation_result(
+        self, mock_tensor_to_pil, mock_apply_chat_template, mock_generate, mock_mx
+    ):
+        mock_tensor_to_pil.return_value = ["first-image", "second-image"]
+
+        result = execute_batch_image_description(
+            mlx_model=self.get_mocked_model(),
+            prompt="Describe",
+            max_tokens=64,
+            temperature=0.5,
+            seed=3,
+            enable_thinking=False,
+            thinking_budget=0,
+            image=MagicMock(),
+        )
+
+        self.assertEqual(result, "first\n\n---\n\nsecond")
+
+    @patch("comfyui_mlx_universal.runtime.generate_processing.mx")
+    @patch("mlx_lm.generate")
+    @patch("mlx_lm.sample_utils.make_sampler")
+    def test_execute_text_generation_unwraps_generation_result(
+        self, mock_make_sampler, mock_generate, mock_mx
+    ):
+        mocked_model = self.get_mocked_model()
+        del mocked_model.processor.chat_template
+        mock_generate.return_value = GenerationResult(text="hello world")
+
+        result = execute_text_generation(
+            mlx_model=mocked_model,
+            prompt="Hi",
+            max_tokens=16,
+            temperature=0.7,
+            top_p=0.9,
+            seed=1,
+        )
+
+        self.assertIsInstance(result, str)
+        self.assertEqual(result, "hello world")
 
 
 if __name__ == "__main__":
